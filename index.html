@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c1424">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>App Manager</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{color-scheme:dark;--bg:#0c1424;--panel:#17243a;--panel2:#1d2d48;--blue:#4f8cff;--muted:#9aabc4;--text:#f5f8ff;--line:#2b3b55}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#0c1424ee;backdrop-filter:blur(12px);padding:16px max(18px,env(safe-area-inset-left));border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:800}.logo{width:36px;height:36px;border-radius:12px;background:linear-gradient(145deg,#6ba4ff,#2857b0);display:grid;place-items:center}
+button,.btn{border:0;border-radius:13px;padding:12px 15px;background:var(--blue);color:white;font-weight:700;font-size:14px;cursor:pointer}
+button.secondary,.btn.secondary{background:var(--panel2);color:#eaf1ff;border:1px solid var(--line)}
+button.danger{background:#6f2d3b}.iconbtn{padding:9px 11px;background:var(--panel2)}
+main{max-width:1000px;margin:auto;padding:18px 16px 100px}
+.hero{background:linear-gradient(130deg,#245cb5,#17345f);padding:22px;border-radius:24px;box-shadow:0 12px 35px #0003}
+.hero small{color:#d3e2ff}.big{font-size:42px;font-weight:850;line-height:1.15;margin:6px 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+.stat{background:#ffffff16;border:1px solid #ffffff20;border-radius:15px;padding:12px}.stat b{display:block;font-size:22px}.stat span{font-size:11px;color:#d5e2fa}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin:20px 0 14px}.search{flex:1;min-width:180px}
+input,select,textarea{width:100%;background:#101d31;color:var(--text);border:1px solid var(--line);border-radius:13px;padding:13px;font:inherit;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--blue)}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:20px 2px 12px}.sectionhead h2{font-size:19px;margin:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:11px}
+.appcard{background:var(--panel);border:1px solid #ffffff0a;border-radius:18px;padding:14px;display:flex;gap:12px;align-items:center;min-width:0}
+.appicon{width:47px;height:47px;flex:0 0 47px;border-radius:15px;background:#263f67;display:grid;place-items:center;font-size:20px;font-weight:800}
+.appinfo{min-width:0;flex:1}.appinfo b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.appinfo small{color:var(--muted);display:block;margin-top:4px}
+.actions{display:flex;gap:5px}.actions button{padding:8px 9px}
+.empty{text-align:center;color:var(--muted);padding:35px 15px;background:var(--panel);border-radius:18px}
+.tabs{position:fixed;bottom:0;left:0;right:0;z-index:8;background:#111d30f2;backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:center;padding:8px 8px max(8px,env(safe-area-inset-bottom))}
+.tabs button{flex:1;max-width:220px;background:transparent;color:var(--muted);padding:10px 5px}.tabs button.active{color:#fff;background:#28436c}
+.page{display:none}.page.active{display:block}
+.event{background:var(--panel);border-radius:15px;padding:14px;margin-bottom:9px;display:flex;gap:12px;align-items:flex-start}.event .dot{width:11px;height:11px;border-radius:50%;background:#6da2ff;margin-top:5px}
+.event small{display:block;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}
+dialog{background:#142137;color:var(--text);border:1px solid var(--line);border-radius:22px;width:min(92vw,480px);padding:0;box-shadow:0 25px 80px #0009}
+dialog::backdrop{background:#0009}.modalhead{padding:18px 20px;border-bottom:1px solid var(--line);font-size:19px;font-weight:800}
+form{padding:18px;display:grid;gap:11px}.field label{display:block;color:var(--muted);font-size:12px;margin:0 0 6px 3px}.formbuttons{display:flex;gap:8px;margin-top:5px}.formbuttons button{flex:1}
+.notice{font-size:12px;line-height:1.5;color:var(--muted);background:#101d31;border-radius:14px;padding:13px;margin-top:18px}
+.hidden{display:none!important}
+@media(min-width:700px){main{padding-top:26px}.hero{padding:28px}.big{font-size:50px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">▦</div>App Manager</div><button class="iconbtn" id="exportTop" title="Экспорт">⇩</button></header>
+<main>
+<section class="page active" id="appsPage">
+ <div class="hero">
+  <small>ВАШИ ПРИЛОЖЕНИЯ В ОДНОМ МЕСТЕ</small>
+  <div class="big" id="totalCount">0</div>
+  <div>приложений в вашем списке</div>
+  <div class="stats">
+   <div class="stat"><b id="installedCount">0</b><span>В списке</span></div>
+   <div class="stat"><b id="updatedCount">0</b><span>Обновлено</span></div>
+   <div class="stat"><b id="removedCount">0</b><span>Удалено</span></div>
+  </div>
+ </div>
+ <div class="toolbar">
+  <input class="search" id="search" placeholder="⌕  Найти приложение...">
+  <button id="addBtn">＋ Добавить</button>
+ </div>
+ <div class="sectionhead"><h2>Мои приложения</h2><select id="filter" style="width:auto;padding:9px"><option value="all">Все</option><option value="installed">Установленные</option></select></div>
+ <div class="cards" id="appList"></div>
+ <div class="notice">Важно: эта версия помогает вести каталог приложений вручную. Веб-приложение не может самостоятельно прочитать полный список установленных программ или следить за установками в операционной системе.</div>
+</section>
+<section class="page" id="historyPage">
+ <div class="sectionhead"><h2>История изменений</h2><button class="secondary" id="clearHistory">Очистить</button></div>
+ <div id="historyList"></div>
+</section>
+<section class="page" id="settingsPage">
+ <div class="sectionhead"><h2>Настройки</h2></div>
+ <div class="appcard"><div class="appicon">🌐</div><div class="appinfo"><b>Язык</b><small>Русский</small></div></div>
+ <div class="appcard" style="margin-top:10px"><div class="appicon">🌙</div><div class="appinfo"><b>Оформление</b><small>Тёмно-синяя тема</small></div></div>
+ <div class="appcard" style="margin-top:10px"><div class="appicon">💾</div><div class="appinfo"><b>Резервная копия</b><small>Сохраните или восстановите список в JSON</small></div><button class="secondary" id="backupBtn">Сохранить</button></div>
+ <div class="appcard" style="margin-top:10px"><div class="appicon">ℹ️</div><div class="appinfo"><b>О программе</b><small>App Manager Universal · версия 1.0</small></div></div>
+ <div class="notice">Данные хранятся в браузере на этом устройстве. При очистке данных браузера список может быть потерян. Делайте резервную копию.</div>
+</section>
+</main>
+<nav class="tabs">
+ <button class="active" data-page="appsPage">▦<br>Главная</button>
+ <button data-page="historyPage">◷<br>История</button>
+ <button data-page="settingsPage">⚙<br>Настройки</button>
+</nav>
+<dialog id="appDialog">
+ <div class="modalhead" id="dialogTitle">Добавить приложение</div>
+ <form id="appForm">
+  <input type="hidden" id="editId">
+  <div class="field"><label for="appName">Название приложения *</label><input id="appName" required placeholder="Например, Telegram"></div>
+  <div class="field"><label for="appVersion">Версия</label><input id="appVersion" placeholder="Например, 12.0"></div>
+  <div class="field"><label for="appCategory">Категория</label><select id="appCategory"><option>Общение</option><option>Социальные сети</option><option>Работа</option><option>Игры</option><option>Инструменты</option><option>Другое</option></select></div>
+  <div class="field"><label for="appNote">Заметка (необязательно)</label><textarea id="appNote" rows="2" placeholder="Дополнительная информация"></textarea></div>
+  <div class="formbuttons"><button type="button" class="secondary" id="cancelBtn">Отмена</button><button type="submit">Сохранить</button></div>
+ </form>
+</dialog>
+<input type="file" id="importFile" accept="application/json,.json" class="hidden">
+<script>
+const KEY='appmanager_apps_v1', HKEY='appmanager_history_v1';
+let apps=JSON.parse(localStorage.getItem(KEY)||'[]');
+let history=JSON.parse(localStorage.getItem(HKEY)||'[]');
+const $=id=>document.getElementById(id);
+const dateNow=()=>new Date().toLocaleString('ru-RU');
+function save(){localStorage.setItem(KEY,JSON.stringify(apps));localStorage.setItem(HKEY,JSON.stringify(history));render()}
+function log(action,app){history.unshift({action,name:app.name,version:app.version||'Не указана',date:dateNow()});history=history.slice(0,300)}
+function render(){
+ $('totalCount').textContent=apps.filter(a=>a.status==='installed').length;
+ $('installedCount').textContent=apps.filter(a=>a.status==='installed').length;
+ $('updatedCount').textContent=history.filter(h=>h.action==='Обновление').length;
+ $('removedCount').textContent=apps.filter(a=>a.status==='removed').length;
+ const q=$('search').value.toLowerCase(), filter=$('filter').value;
+ const shown=apps.filter(a=>(filter==='all'||a.status==='installed')&&(`${a.name} ${a.version} ${a.category}`.toLowerCase().includes(q)));
+ $('appList').innerHTML=shown.length?shown.map(a=>`<article class="appcard">
+  <div class="appicon">${escapeHtml(a.name.slice(0,1).toUpperCase())}</div>
+  <div class="appinfo"><b>${escapeHtml(a.name)} ${a.status==='removed'?'(удалено)':''}</b><small>${escapeHtml(a.category)} · Версия ${escapeHtml(a.version||'—')}</small></div>
+  <div class="actions"><button class="iconbtn" data-edit="${a.id}" title="Изменить">✎</button><button class="iconbtn" data-more="${a.id}" title="Действия">⋮</button></div>
+ </article>`).join(''):'<div class="empty">Пока приложений нет.<br>Нажмите «Добавить», чтобы создать первую запись.</div>';
+ $('historyList').innerHTML=history.length?history.map(h=>`<div class="event"><div class="dot"></div><div><b>${escapeHtml(h.action)}: ${escapeHtml(h.name)}</b><small>Версия ${escapeHtml(h.version)} · ${escapeHtml(h.date)}</small></div></div>`).join(''):'<div class="empty">История пока пуста.<br>Добавляйте приложения и фиксируйте изменения.</div>';
+}
+function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function openForm(app=null){
+ $('appForm').reset();$('editId').value=app?.id||'';
+ $('dialogTitle').textContent=app?'Изменить приложение':'Добавить приложение';
+ if(app){$('appName').value=app.name;$('appVersion').value=app.version;$('appCategory').value=app.category;$('appNote').value=app.note||''}
+ $('appDialog').showModal()
+}
+$('addBtn').onclick=()=>openForm();
+$('cancelBtn').onclick=()=>$('appDialog').close();
+$('appForm').onsubmit=e=>{
+ e.preventDefault();const id=$('editId').value;
+ const data={name:$('appName').value.trim(),version:$('appVersion').value.trim(),category:$('appCategory').value,note:$('appNote').value.trim()};
+ if(!data.name)return;
+ if(id){const a=apps.find(x=>x.id===id);Object.assign(a,data);log('Изменение',a)}
+ else{const a={...data,id:crypto.randomUUID(),status:'installed',created:dateNow()};apps.unshift(a);log('Добавлено в список',a)}
+ $('appDialog').close();save()
+};
+$('appList').addEventListener('click',e=>{
+ const edit=e.target.closest('[data-edit]'),more=e.target.closest('[data-more]');
+ if(edit){const a=apps.find(x=>x.id===edit.dataset.edit);openForm(a)}
+ if(more){const a=apps.find(x=>x.id===more.dataset.more);const choice=prompt(`Действия для ${a.name}:\n1 — отметить как удалённое\n2 — отметить как установленное\n3 — записать обновление\n4 — удалить запись\nВведите номер:`);if(choice==='1'){a.status='removed';log('Удаление отмечено',a);save()}else if(choice==='2'){a.status='installed';log('Установка отмечена',a);save()}else if(choice==='3'){const v=prompt('Введите новую версию:',a.version);if(v!==null){a.version=v;log('Обновление',a);save()}}else if(choice==='4'&&confirm('Удалить запись из каталога?')){apps=apps.filter(x=>x.id!==a.id);log('Запись удалена',a);save()}}
+});
+$('search').oninput=render;$('filter').onchange=render;
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===b.dataset.page))});
+function download(name,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+function exportJson(){download('app-manager-backup.json',JSON.stringify({apps,history},null,2),'application/json')}
+function exportCsv(){const rows=[['Название','Версия','Категория','Статус','Дата добавления'],...apps.map(a=>[a.name,a.version,a.category,a.status,a.created])];download('app-manager-apps.csv','\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n'),'text/csv;charset=utf-8')}
+$('exportTop').onclick=()=>exportCsv();$('backupBtn').onclick=exportJson;
+$('clearHistory').onclick=()=>{if(confirm('Очистить всю историю?')){history=[];save()}};
+$('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(Array.isArray(d.apps)){apps=d.apps;history=Array.isArray(d.history)?d.history:[];save();alert('Резервная копия восстановлена.')}else alert('Файл не распознан.')}catch{alert('Не удалось прочитать файл.')}};
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+render();
+</script>
+</body></html>

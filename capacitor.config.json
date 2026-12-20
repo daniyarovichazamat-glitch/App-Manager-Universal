@@ -1,0 +1,6 @@
+{
+  "appId": "com.appmanager.universal",
+  "appName": "App Manager",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
